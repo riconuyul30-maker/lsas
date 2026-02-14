@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>🔥 StreamFire</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg2:#11111a;--bg3:#1a1a28;
+  --b1:#ffffff12;--b2:#ffffff22;
+  --fire:#ff4400;--fire2:#ff7700;
+  --live:#00ff88;--red:#ff3355;--gold:#ffcc00;--blue:#4488ff;
+  --t1:#f0f0f8;--t2:#888899;--t3:#555566;
+  --r:12px;
+}
+html,body{height:100%}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--t1);overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(255,68,0,.12),transparent 60%),
+             radial-gradient(ellipse 60% 40% at 80% 110%,rgba(68,136,255,.08),transparent 60%)}
+
+/* ══ AUTH ══════════════════════════════════════════════ */
+#pAuth{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;padding:20px;position:relative;z-index:1;
+}
+#pApp{display:none;min-height:100vh;position:relative;z-index:1}
+
+.abox{
+  width:100%;max-width:420px;
+  background:rgba(17,17,26,.97);border:1px solid var(--b2);
+  border-radius:18px;padding:38px 34px;
+  box-shadow:0 8px 40px rgba(0,0,0,.7);
+  animation:up .3s ease;
+}
+@keyframes up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+
+.alogo{text-align:center;margin-bottom:26px}
+.alogo-ic{
+  width:58px;height:58px;margin:0 auto 10px;
+  background:linear-gradient(135deg,var(--fire),var(--fire2));
+  border-radius:15px;display:flex;align-items:center;justify-content:center;
+  font-size:28px;box-shadow:0 0 30px rgba(255,68,0,.5);
+}
+.alogo-txt{font-size:27px;font-weight:800;letter-spacing:-.5px}
+.alogo-txt span{color:var(--fire)}
+.alogo-sub{font-size:12px;color:var(--t3);margin-top:3px}
+
+.atabs{display:flex;gap:4px;margin-bottom:22px;background:var(--bg3);border-radius:10px;padding:4px}
+.atab{
+  flex:1;padding:9px;border:none;background:none;
+  color:var(--t2);font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+  border-radius:7px;cursor:pointer;transition:all .18s;
+}
+.atab.on{background:linear-gradient(135deg,var(--fire),var(--fire2));color:#fff;box-shadow:0 2px 12px rgba(255,68,0,.35)}
+
+.fg{margin-bottom:14px}
+label{display:block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin-bottom:6px}
+input,select{
+  width:100%;padding:11px 14px;
+  background:var(--bg3);border:1px solid var(--b1);
+  border-radius:8px;color:var(--t1);font-size:13px;
+  font-family:'Syne',sans-serif;outline:none;transition:border-color .2s;
+}
+input:focus,select:focus{border-color:var(--fire)}
+select option{background:var(--bg2)}
+.iw{position:relative}
+.iw input{padding-right:42px}
+.eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--t3);cursor:pointer;font-size:15px;padding:2px}
+.eye:hover{color:var(--t2)}
+.hint{font-size:11px;color:var(--t3);margin-top:4px}
+.err-msg{color:var(--red);font-size:12px;margin-top:10px;text-align:center;min-height:18px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 18px;border-radius:8px;font-size:13px;font-weight:700;
+  font-family:'Syne',sans-serif;cursor:pointer;border:none;transition:all .18s;white-space:nowrap;
+}
+.btn-fire{background:linear-gradient(135deg,var(--fire),var(--fire2));color:#fff;box-shadow:0 4px 14px rgba(255,68,0,.3)}
+.btn-fire:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,68,0,.45)}
+.btn-green{background:rgba(0,255,136,.15);color:var(--live);border:1px solid rgba(0,255,136,.25)}
+.btn-green:hover{background:rgba(0,255,136,.25)}
+.btn-red{background:rgba(255,51,85,.15);color:var(--red);border:1px solid rgba(255,51,85,.25)}
+.btn-red:hover{background:rgba(255,51,85,.25)}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--t2);border:1px solid var(--b1)}
+.btn-ghost:hover{background:rgba(255,255,255,.1);color:var(--t1)}
+.btn-sm{padding:7px 13px;font-size:12px}
+.btn-xs{padding:4px 9px;font-size:11px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+.btn-full{width:100%}
+
+/* ══ APP ═══════════════════════════════════════════════ */
+.wrap{max-width:1400px;margin:0 auto;padding:0 20px}
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 0 15px;border-bottom:1px solid var(--b1);margin-bottom:22px;
+}
+.hlogo{display:flex;align-items:center;gap:10px}
+.hlogo-ic{width:35px;height:35px;background:linear-gradient(135deg,var(--fire),var(--fire2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 16px rgba(255,68,0,.4)}
+.hlogo-tx{font-size:20px;font-weight:800;letter-spacing:-.5px}
+.hlogo-tx span{color:var(--fire)}
+.hright{display:flex;align-items:center;gap:9px}
+.hstats{display:flex;gap:9px}
+.hs{display:flex;align-items:center;gap:5px;font-family:'Space Mono',monospace;font-size:11px;color:var(--t2);background:var(--bg3);border:1px solid var(--b1);padding:5px 10px;border-radius:20px}
+.dot{width:7px;height:7px;border-radius:50%}
+.ubadge{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--b1);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700}
+.ubadge .uid{color:var(--fire)}
+
+/* ══ STATS ═════════════════════════════════════════════ */
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px}
+.card{background:rgba(22,22,34,.7);border:1px solid var(--b1);border-radius:var(--r);padding:18px;backdrop-filter:blur(10px);transition:border-color .2s}
+.card:hover{border-color:var(--b2)}
+.ctit{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:11px}
+.sval{font-family:'Space Mono',monospace;font-size:30px;font-weight:700;line-height:1;margin-bottom:3px}
+.ssub{font-size:11px;color:var(--t2)}
+.sbar{height:3px;background:var(--bg3);border-radius:2px;margin-top:10px;overflow:hidden}
+.sfil{height:100%;border-radius:2px;transition:width .5s}
+
+/* ══ TABS ══════════════════════════════════════════════ */
+.tabs{display:flex;gap:3px;border-bottom:1px solid var(--b1);margin-bottom:16px}
+.tab{padding:9px 17px;font-size:13px;font-weight:600;border:none;background:none;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s;border-radius:6px 6px 0 0;font-family:'Syne',sans-serif}
+.tab:hover{color:var(--t1);background:rgba(255,255,255,.04)}
+.tab.on{color:var(--fire);border-bottom-color:var(--fire)}
+.sec{display:none}
+.sec.on{display:block}
+
+/* ══ STREAMS ═══════════════════════════════════════════ */
+.slist{display:flex;flex-direction:column;gap:8px}
+.sc{background:rgba(22,22,34,.8);border:1px solid var(--b1);border-radius:10px;padding:13px 15px;display:flex;align-items:center;gap:12px;transition:all .2s}
+.sc.live{border-color:rgba(0,255,136,.3);background:rgba(0,255,136,.04)}
+.sdot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.sdot.live{background:var(--live);box-shadow:0 0 7px var(--live);animation:pulse 2s infinite}
+.sdot.off{background:var(--t3)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.si{flex:1;min-width:0}
+.sn{font-weight:700;font-size:14px;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm{font-size:11px;color:var(--t2);display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sa{display:flex;gap:5px;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.4px}
+.bl{background:rgba(0,255,136,.15);color:var(--live)}
+.br{background:rgba(255,51,85,.1);color:var(--red)}
+.bg{background:rgba(255,255,255,.06);color:var(--t2)}
+.logbox{background:var(--bg);border:1px solid var(--b1);border-radius:7px;padding:9px;font-family:'Space Mono',monospace;font-size:10px;color:var(--live);height:58px;overflow-y:auto;line-height:1.6;white-space:pre-wrap;word-break:break-all;margin-top:8px}
+
+/* ══ VIDEO ═════════════════════════════════════════════ */
+.vlist{display:flex;flex-direction:column;gap:7px}
+.vi{display:flex;align-items:center;gap:10px;padding:10px 13px;background:var(--bg3);border:1px solid var(--b1);border-radius:8px}
+.vn{flex:1;font-size:12px;font-family:'Space Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vttl{font-size:10px;font-family:'Space Mono',monospace;flex-shrink:0;text-align:right;min-width:80px}
+.ttl-live{color:var(--gold)}
+.ttl-ok{color:var(--t3)}
+.ttl-warn{color:var(--red);animation:pulse 1s infinite}
+
+.upzone{border:2px dashed var(--b2);border-radius:10px;padding:28px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:12px}
+.upzone:hover,.upzone.drag{border-color:var(--fire);background:rgba(255,68,0,.05)}
+.upzone input{display:none}
+.pbar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:8px;display:none}
+.pfil{height:100%;background:linear-gradient(90deg,var(--fire),var(--fire2));border-radius:2px;transition:width .2s;width:0%}
+
+/* ══ KEYS ══════════════════════════════════════════════ */
+.klist{display:flex;flex-direction:column;gap:7px}
+.ki{display:flex;align-items:center;gap:9px;padding:10px 13px;background:var(--bg3);border:1px solid var(--b1);border-radius:8px}
+.kdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.kset{background:var(--live)}
+.kunset{background:var(--t3)}
+.kplat{font-weight:700;font-size:13px;flex:1}
+.kval{font-size:10px;color:var(--t3);font-family:'Space Mono',monospace}
+.ibox{background:rgba(68,136,255,.07);border:1px solid rgba(68,136,255,.15);border-radius:8px;padding:10px 13px;font-size:12px;color:#88aaff;line-height:1.8;margin-bottom:14px}
+.hbox{background:rgba(255,204,0,.07);border:1px solid rgba(255,204,0,.2);border-radius:8px;padding:9px 12px;font-size:11px;color:var(--gold);margin-bottom:10px;line-height:1.6}
+
+/* ══ MODAL ═════════════════════════════════════════════ */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.ov.on{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--b2);border-radius:14px;padding:22px;width:100%;max-width:490px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.7);animation:up .2s ease}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.mt{font-size:15px;font-weight:800}
+.mc{width:26px;height:26px;border-radius:6px;background:rgba(255,255,255,.06);border:none;color:var(--t2);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+.mc:hover{color:var(--t1)}
+
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.pb{padding:9px 6px;border-radius:8px;border:1px solid var(--b1);background:var(--bg3);color:var(--t2);font-size:11px;font-weight:600;cursor:pointer;text-align:center;transition:all .18s;font-family:'Syne',sans-serif}
+.pb:hover{border-color:var(--fire);color:var(--t1)}
+.pb.on{border-color:var(--fire);background:rgba(255,68,0,.1);color:var(--t1)}
+.pe{font-size:17px;display:block;margin-bottom:2px}
+
+.qg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.qb{padding:8px 4px;border-radius:7px;border:1px solid var(--b1);background:var(--bg3);color:var(--t2);font-size:11px;font-weight:600;cursor:pointer;text-align:center;transition:all .18s;font-family:'Syne',sans-serif}
+.qb:hover{border-color:var(--fire);color:var(--t1)}
+.qb.on{border-color:var(--fire);background:rgba(255,68,0,.1);color:var(--t1)}
+.divider{height:1px;background:var(--b1);margin:14px 0}
+.empty{text-align:center;padding:28px;color:var(--t3);font-size:13px}
+.ei{font-size:30px;margin-bottom:8px}
+
+/* ══ TOAST ═════════════════════════════════════════════ */
+#toast{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:7px}
+.ti{padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;min-width:210px;animation:up .2s ease;display:flex;align-items:center;gap:7px}
+.tok{background:#00cc6622;border:1px solid #00cc6644;color:var(--live)}
+.terr{background:#ff335522;border:1px solid #ff335544;color:var(--red)}
+.tinf{background:#4488ff22;border:1px solid #4488ff44;color:var(--blue)}
+
+@media(max-width:900px){.g3{grid-template-columns:1fr 1fr}.hstats{display:none}}
+@media(max-width:600px){.g3{grid-template-columns:1fr}.sc{flex-wrap:wrap}.sa{width:100%}.pg{grid-template-columns:repeat(3,1fr)}.qg{grid-template-columns:repeat(2,1fr)}}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- ════ AUTH PAGE ═══════════════════════════════════════ -->
+<div id="pAuth">
+  <div class="abox">
+    <div class="alogo">
+      <div class="alogo-ic">🔥</div>
+      <div class="alogo-txt">Stream<span>Fire</span></div>
+      <div class="alogo-sub">Panel Live Streaming 24/7</div>
+    </div>
+
+    <div class="atabs">
+      <button class="atab on" id="tabLogin"    onclick="swAuth('login')">Masuk</button>
+      <button class="atab"    id="tabRegister" onclick="swAuth('register')">Daftar</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="fLogin">
+      <div class="fg">
+        <label>ID Pengguna</label>
+        <input type="text" id="lId" placeholder="masukkan ID kamu" autocomplete="username"
+               onkeydown="if(event.key==='Enter')document.getElementById('lPw').focus()"/>
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <div class="iw">
+          <input type="password" id="lPw" placeholder="masukkan password" autocomplete="current-password"
+                 onkeydown="if(event.key==='Enter')doLogin()"/>
+          <button class="eye" onclick="togPw('lPw',this)" type="button">👁</button>
+        </div>
+      </div>
+      <button class="btn btn-fire btn-full" onclick="doLogin()" style="margin-top:4px">🔥 Masuk</button>
+      <div class="err-msg" id="lErr"></div>
+      <div id="dbg" style="margin-top:10px;font-size:10px;font-family:monospace;color:#556;display:none;word-break:break-all;background:#0a0a0f;padding:8px;border-radius:6px"></div>
+    </div>
+
+    <!-- CODESPACE INFO -->
+    <div style="margin-top:14px;text-align:center">
+      <button onclick="testConn()" style="background:none;border:none;color:var(--t3);font-size:11px;cursor:pointer;text-decoration:underline">🔌 Test koneksi server</button>
+    </div>
+    <div id="csWarn" style="display:none;margin-top:12px;background:rgba(255,204,0,.08);border:1px solid rgba(255,204,0,.2);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--gold);line-height:1.8">
+      ⚠️ <strong>Jika pakai GitHub Codespace:</strong><br>
+      Buka tab <strong>PORTS</strong> di bagian bawah VS Code<br>
+      → Klik kanan port <strong>7575</strong><br>
+      → <strong>Port Visibility → Public</strong><br>
+      Lalu refresh halaman ini.
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="fReg" style="display:none">
+      <div class="fg">
+        <label>Buat ID Pengguna</label>
+        <input type="text" id="rId" placeholder="min. 3 karakter (huruf/angka/_/-)" autocomplete="username"/>
+        <div class="hint">Contoh: <code>rico123</code> atau <code>my_stream</code></div>
+      </div>
+      <div class="fg">
+        <label>Buat Password</label>
+        <div class="iw">
+          <input type="password" id="rPw" placeholder="min. 4 karakter" autocomplete="new-password"/>
+          <button class="eye" onclick="togPw('rPw',this)" type="button">👁</button>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Konfirmasi Password</label>
+        <div class="iw">
+          <input type="password" id="rPw2" placeholder="ulangi password"
+                 onkeydown="if(event.key==='Enter')doRegister()"/>
+          <button class="eye" onclick="togPw('rPw2',this)" type="button">👁</button>
+        </div>
+      </div>
+      <button class="btn btn-fire btn-full" onclick="doRegister()" style="margin-top:4px">✨ Daftar & Masuk</button>
+      <div class="err-msg" id="rErr"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ APP PAGE ════════════════════════════════════════ -->
+<div id="pApp">
+
+<!-- MODAL: STREAM -->
+<div class="ov" id="mStream">
+  <div class="modal">
+    <div class="mh">
+      <div class="mt" id="mStreamTit">➕ Buat Stream Baru</div>
+      <button class="mc" onclick="closeMod('mStream')">✕</button>
+    </div>
+    <input type="hidden" id="eSid"/>
+    <div class="fg"><label>Nama Stream</label><input type="text" id="sNm" placeholder="Contoh: Gaming 24/7"/></div>
+    <div class="fg">
+      <label>Platform</label>
+      <div class="pg">
+        <button class="pb" data-p="youtube"   onclick="selP(this)"><span class="pe">▶️</span>YouTube</button>
+        <button class="pb" data-p="tiktok"    onclick="selP(this)"><span class="pe">🎵</span>TikTok</button>
+        <button class="pb" data-p="shopee"    onclick="selP(this)"><span class="pe">🛒</span>Shopee</button>
+        <button class="pb" data-p="facebook"  onclick="selP(this)"><span class="pe">📘</span>Facebook</button>
+        <button class="pb" data-p="instagram" onclick="selP(this)"><span class="pe">📷</span>Instagram</button>
+        <button class="pb" data-p="twitch"    onclick="selP(this)"><span class="pe">💜</span>Twitch</button>
+        <button class="pb" data-p="custom" onclick="selP(this)" style="grid-column:span 3"><span class="pe">🔗</span>Custom RTMP</button>
+      </div>
+    </div>
+    <div class="fg" id="cGrp" style="display:none">
+      <label>Custom RTMP URL (sertakan stream key)</label>
+      <input type="text" id="sCu" placeholder="rtmp://server/live/STREAM_KEY"/>
+    </div>
+    <div id="kHW" style="display:none"><div class="hbox" id="kH"></div></div>
+    <div class="fg"><label>Video</label><select id="sVid"><option value="">— Pilih Video —</option></select></div>
+    <div class="fg">
+      <label>Kualitas</label>
+      <div class="qg">
+        <button class="qb" data-q="360p"    onclick="selQ(this)">360p<br><span style="color:var(--t3);font-size:10px">800Kbps</span></button>
+        <button class="qb" data-q="480p"    onclick="selQ(this)">480p<br><span style="color:var(--t3);font-size:10px">1.5Mbps</span></button>
+        <button class="qb on" data-q="720p30" onclick="selQ(this)">720p 30fps<br><span style="color:var(--t3);font-size:10px">2.5Mbps</span></button>
+        <button class="qb" data-q="720p60"  onclick="selQ(this)">720p 60fps<br><span style="color:var(--t3);font-size:10px">4Mbps</span></button>
+        <button class="qb" data-q="1080p30" onclick="selQ(this)">1080p 30fps<br><span style="color:var(--t3);font-size:10px">4.5Mbps</span></button>
+        <button class="qb" data-q="1080p60" onclick="selQ(this)">1080p 60fps<br><span style="color:var(--t3);font-size:10px">6Mbps</span></button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeMod('mStream')">Batal</button>
+      <button class="btn btn-fire"  style="flex:2" onclick="saveStream()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: KEY -->
+<div class="ov" id="mKey">
+  <div class="modal">
+    <div class="mh">
+      <div class="mt" id="mKeyTit">🔑 Set Stream Key</div>
+      <button class="mc" onclick="closeMod('mKey')">✕</button>
+    </div>
+    <input type="hidden" id="kPlat"/>
+    <div class="fg"><label>Platform</label><input type="text" id="kPlatLbl" readonly style="opacity:.5"/></div>
+    <div class="fg"><label>RTMP Server URL</label><input type="text" id="kRtmp" readonly style="opacity:.5;font-family:'Space Mono',monospace;font-size:11px"/></div>
+    <div class="fg">
+      <label>Stream Key</label>
+      <input type="text" id="kVal" placeholder="xxxx-xxxx-xxxx-xxxx" autocomplete="off"/>
+      <div class="hint" id="kNote"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeMod('mKey')">Batal</button>
+      <button class="btn btn-fire"  style="flex:2" onclick="submitKey()">💾 Simpan Key</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;width:100%">
+    <div class="hlogo">
+      <div class="hlogo-ic">🔥</div>
+      <div class="hlogo-tx">Stream<span>Fire</span></div>
+    </div>
+    <div class="hright">
+      <div class="hstats">
+        <div class="hs"><div class="dot" id="dLive" style="background:var(--live);box-shadow:0 0 5px var(--live)"></div><span id="hLive">0 Live</span></div>
+        <div class="hs"><div class="dot" id="dCpu"  style="background:var(--t3)"></div><span id="hCpu">CPU 0%</span></div>
+        <div class="hs"><div class="dot" id="dRam"  style="background:var(--t3)"></div><span id="hRam">RAM 0%</span></div>
+      </div>
+      <div class="ubadge">👤 <span class="uid" id="bUid">—</span></div>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Keluar</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- STAT CARDS -->
+  <div class="g3">
+    <div class="card"><div class="ctit">🔴 Live Aktif</div><div class="sval" id="sLive" style="color:var(--live)">0</div><div class="ssub">stream berjalan</div></div>
+    <div class="card"><div class="ctit">🖥 CPU</div><div class="sval" id="sCpu" style="color:var(--fire)">0%</div><div class="ssub">penggunaan processor</div><div class="sbar"><div class="sfil" id="cBar" style="background:var(--fire);width:0%"></div></div></div>
+    <div class="card"><div class="ctit">💾 RAM</div><div class="sval" id="sRam" style="color:var(--blue)">0%</div><div class="ssub" id="sRamD">0 / 0 MB</div><div class="sbar"><div class="sfil" id="rBar" style="background:var(--blue);width:0%"></div></div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab on" onclick="swTab('streams',this)">📡 Streams</button>
+    <button class="tab"    onclick="swTab('videos',this)">🎬 Video</button>
+    <button class="tab"    onclick="swTab('keys',this)">🔑 Stream Keys</button>
+  </div>
+
+  <!-- STREAMS -->
+  <div class="sec on" id="tStreams">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px">
+      <div style="font-size:14px;font-weight:700">Daftar Stream</div>
+      <button class="btn btn-fire btn-sm" onclick="openNewStream()">+ Buat Stream</button>
+    </div>
+    <div class="slist" id="sList"><div class="empty"><div class="ei">📡</div>Belum ada stream.</div></div>
+  </div>
+
+  <!-- VIDEOS -->
+  <div class="sec" id="tVideos">
+    <div class="card" style="margin-bottom:13px">
+      <div class="ctit">📤 Upload Video</div>
+      <div class="upzone" id="upZ" onclick="document.getElementById('fIn').click()"
+           ondragover="dOv(event)" ondragleave="dLv()" ondrop="dDr(event)">
+        <input type="file" id="fIn" accept="video/mp4,video/x-matroska,video/avi,video/quicktime,.flv,.ts" onchange="upVid(this.files[0])"/>
+        <div style="font-size:30px;margin-bottom:7px">🎞</div>
+        <div style="font-size:13px;color:var(--t2)">Drop video atau <strong style="color:var(--fire)">klik browse</strong><br>
+          <span style="font-size:11px;color:var(--t3)">MP4 MKV AVI MOV FLV — Tidak ada batas ukuran</span>
+        </div>
+        <div class="pbar" id="pBar"><div class="pfil" id="pFil"></div></div>
+      </div>
+      <div id="upSt" style="font-size:12px;color:var(--t2);text-align:center;min-height:18px"></div>
+    </div>
+    <div class="card">
+      <div class="ctit" style="display:flex;justify-content:space-between">
+        <span>🎬 Daftar Video</span>
+        <span style="font-size:10px;color:var(--t3);font-weight:400">⏱ Auto-hapus 1 jam (pause saat live)</span>
+      </div>
+      <div class="vlist" id="vList"><div class="empty"><div class="ei">🎬</div>Belum ada video.</div></div>
+    </div>
+  </div>
+
+  <!-- KEYS -->
+  <div class="sec" id="tKeys">
+    <div class="ibox">
+      <strong>Cara dapat Stream Key:</strong><br>
+      ▶️ <b>YouTube</b>: studio.youtube.com → Go Live → Stream<br>
+      🎵 <b>TikTok</b>: livecenter.tiktok.com/producer → Stream Settings<br>
+      🛒 <b>Shopee</b>: Seller Centre → Shopee Live<br>
+      📘 <b>Facebook</b>: facebook.com → Live Video → Streaming Software<br>
+      📷 <b>Instagram</b>: instagram.com → Create → Live Video (akun profesional)<br>
+      💜 <b>Twitch</b>: twitch.tv → Creator Dashboard → Settings → Stream
+    </div>
+    <div class="card">
+      <div class="ctit">🔑 Stream Keys</div>
+      <div class="klist" id="kList"></div>
+    </div>
+  </div>
+</div><!-- /wrap -->
+</div><!-- /pApp -->
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+// ─── STATE ─────────────────────────────────────────────
+let TOK  = localStorage.getItem('sf_tok') || '';
+let UID  = localStorage.getItem('sf_uid') || '';
+let D    = { streams:{}, videos:[], videoInfo:{}, keys:{}, platforms:{}, cpu:0, ram:{} };
+let curP = null; // selected platform
+let curQ = '720p30'; // selected quality
+let LI   = {}; // log intervals
+let TI   = {}; // ttl intervals
+let pollT = null;
+
+const PNOTES = {
+  youtube:  'studio.youtube.com → Go Live → Stream tab',
+  tiktok:   'livecenter.tiktok.com/producer → Stream Settings',
+  shopee:   'Seller Centre → Shopee Live',
+  facebook: 'facebook.com → Live Video → Streaming Software',
+  instagram:'instagram.com → Create → Live Video (akun profesional)',
+  twitch:   'twitch.tv → Creator Dashboard → Settings → Stream',
+};
+
+// ─── BOOT ──────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  // State awal: tampil auth, sembunyikan app
+  show('pAuth'); hide('pApp');
+
+  if (TOK) {
+    const r = await api('GET', '/api/auth/me');
+    if (r && r.ok) {
+      UID = r.userId;
+      localStorage.setItem('sf_uid', UID);
+      goApp();
+      return;
+    }
+    // Token expired / invalid
+    TOK = ''; UID = '';
+    localStorage.removeItem('sf_tok');
+    localStorage.removeItem('sf_uid');
+  }
+  show('pAuth'); hide('pApp');
+});
+
+// ─── DOM HELPERS ───────────────────────────────────────
+function show(id) { document.getElementById(id).style.display = ''; }
+function hide(id) { document.getElementById(id).style.display = 'none'; }
+function el(id)   { return document.getElementById(id); }
+
+// ─── AUTH ───────────────────────────────────────────────
+function swAuth(tab) {
+  const isLogin = tab === 'login';
+  el('fLogin').style.display = isLogin  ? 'block' : 'none';
+  el('fReg').style.display   = !isLogin ? 'block' : 'none';
+  el('tabLogin').classList.toggle('on', isLogin);
+  el('tabRegister').classList.toggle('on', !isLogin);
+  el('lErr').textContent = '';
+  el('rErr').textContent = '';
+}
+
+async function doLogin() {
+  const userId   = el('lId').value.trim();
+  const password = el('lPw').value;
+  el('lErr').textContent = '';
+  dbg('Mencoba login: ' + userId);
+  if (!userId || !password) { el('lErr').textContent = 'Isi semua kolom'; return; }
+
+  try {
+    dbg('Mengirim POST /api/auth/login ...');
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-auth-token': '' },
+      body: JSON.stringify({ userId, password }),
+    });
+    dbg('Status HTTP: ' + res.status);
+    const r = await res.json();
+    dbg('Response: ' + JSON.stringify(r));
+    if (!r.ok) { el('lErr').textContent = r.msg || 'Login gagal'; return; }
+    TOK = r.token; UID = r.userId;
+    localStorage.setItem('sf_tok', TOK);
+    localStorage.setItem('sf_uid', UID);
+    goApp();
+  } catch(e) {
+    dbg('ERROR: ' + e.message);
+    el('lErr').textContent = 'Error: ' + e.message;
+  }
+}
+
+async function doRegister() {
+  const userId   = el('rId').value.trim();
+  const password = el('rPw').value;
+  const pw2      = el('rPw2').value;
+  el('rErr').textContent = '';
+
+  if (!userId || !password)  { el('rErr').textContent = 'Isi semua kolom'; return; }
+  if (password !== pw2)      { el('rErr').textContent = 'Password tidak sama'; return; }
+
+  try {
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-auth-token': '' },
+      body: JSON.stringify({ userId, password }),
+    });
+    const r = await res.json();
+    if (!r.ok) { el('rErr').textContent = r.msg || 'Gagal daftar'; return; }
+    TOK = r.token; UID = r.userId;
+    localStorage.setItem('sf_tok', TOK);
+    localStorage.setItem('sf_uid', UID);
+    goApp();
+  } catch(e) {
+    el('rErr').textContent = 'Error: ' + e.message;
+  }
+}
+
+async function doLogout() {
+  await api('POST', '/api/auth/logout');
+  TOK = ''; UID = '';
+  localStorage.removeItem('sf_tok');
+  localStorage.removeItem('sf_uid');
+  clearInterval(pollT);
+  Object.values(LI).forEach(clearInterval); LI = {};
+  Object.values(TI).forEach(clearInterval); TI = {};
+  hide('pApp'); show('pAuth');
+}
+
+function goApp() {
+  hide('pAuth');
+  el('pApp').style.display = 'block';
+  el('bUid').textContent   = UID;
+  fetchAll();
+  pollT = setInterval(fetchAll, 5000);
+}
+
+// ─── API ────────────────────────────────────────────────
+async function api(method, url, body) {
+  try {
+    const opt = {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-auth-token': TOK,
+      },
+    };
+    if (body !== undefined) opt.body = JSON.stringify(body);
+    const res = await fetch(url, opt);
+    if (!res.ok && res.status !== 200) {
+      // Coba parse JSON meski status error
+      try { return await res.json(); } catch { return { ok: false, msg: `HTTP ${res.status}` }; }
+    }
+    return await res.json();
+  } catch(e) {
+    console.error('API error:', method, url, e);
+    return null;
+  }
+}
+
+// ─── DATA ───────────────────────────────────────────────
+async function fetchAll() {
+  const r = await api('GET', '/api/data');
+  // /api/data mengembalikan data langsung (bukan {ok:true,...})
+  if (!r || r.ok === false) return;
+  D = r;
+  render();
+}
+
+function render() {
+  renderStats();
+  renderStreams();
+  renderVideos();
+  renderKeys();
+  fillVidSel();
+}
+
+function renderStats() {
+  const live = Object.values(D.streams||{}).filter(s=>s.status==='live').length;
+  el('sLive').textContent = live;
+  el('hLive').textContent = live + ' Live';
+
+  const cpu = D.cpu || 0;
+  el('sCpu').textContent  = cpu.toFixed(1)+'%';
+  el('hCpu').textContent  = 'CPU '+cpu.toFixed(0)+'%';
+  el('cBar').style.width  = Math.min(cpu,100)+'%';
+  el('dCpu').style.background = cpu>80?'var(--red)':cpu>50?'var(--gold)':'var(--live)';
+
+  const ram = D.ram||{};
+  const rp  = ram.pct||0;
+  el('sRam').textContent  = rp+'%';
+  el('hRam').textContent  = 'RAM '+rp+'%';
+  el('sRamD').textContent = `${ram.used||0} / ${ram.total||0} MB`;
+  el('rBar').style.width  = rp+'%';
+  el('dRam').style.background = rp>80?'var(--red)':rp>60?'var(--gold)':'var(--blue)';
+}
+
+function renderStreams() {
+  const e    = el('sList');
+  const list = Object.values(D.streams||{});
+  if (!list.length) { e.innerHTML='<div class="empty"><div class="ei">📡</div>Belum ada stream. Klik "+ Buat Stream".</div>'; return; }
+  e.innerHTML = list.map(s => {
+    const isLive = s.status==='live';
+    const p      = (D.platforms||{})[s.platform]||{};
+    const dur    = s.startedAt&&isLive ? Math.floor((Date.now()-new Date(s.startedAt))/60000)+'m' : '';
+    return `<div class="sc ${isLive?'live':''}" id="sc_${s.id}">
+      <div class="sdot ${isLive?'live':'off'}"></div>
+      <div class="si">
+        <div class="sn">${esc(s.name)}</div>
+        <div class="sm">
+          <span class="badge ${isLive?'bl':'br'}">${isLive?'🔴 LIVE':'⚫ OFF'}</span>
+          ${s.platform?`<span class="badge bg">${p.emoji||''} ${p.label||s.platform}</span>`:''}
+          ${s.file?`<span class="badge bg">🎞 ${esc(s.file)}</span>`:''}
+          ${s.quality?`<span class="badge bg">⚙️ ${s.quality}</span>`:''}
+          ${dur?`<span style="color:var(--t3);font-size:10px">${dur}</span>`:''}
+        </div>
+        ${isLive?`<div class="logbox" id="log_${s.id}"></div>`:''}
+      </div>
+      <div class="sa">
+        ${isLive
+          ?`<button class="btn btn-red btn-sm" onclick="stopS('${s.id}')">⏹ Stop</button>`
+          :`<button class="btn btn-green btn-sm" onclick="startS('${s.id}')" ${(!s.file||!s.rtmpUrl)?'disabled title="Lengkapi video & platform dulu"':''}>▶ Start</button>`}
+        <button class="btn btn-ghost btn-sm" onclick="editS('${s.id}')">✏️</button>
+        <button class="btn btn-red btn-xs"   onclick="delS('${s.id}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  list.filter(s=>s.status==='live').forEach(s=>{
+    if(!LI[s.id]) LI[s.id]=setInterval(()=>pollLog(s.id),2000);
+  });
+  list.filter(s=>s.status!=='live').forEach(s=>{
+    if(LI[s.id]){clearInterval(LI[s.id]);delete LI[s.id];}
+  });
+}
+
+async function pollLog(id) {
+  try {
+    const r = await fetch(`/api/stream/${id}/log`,{headers:{'x-auth-token':TOK}});
+    const j = await r.json();
+    const e = el(`log_${id}`);
+    if(e && j.log && j.log.length){ e.textContent=j.log.slice(-8).join('\n'); e.scrollTop=e.scrollHeight; }
+  } catch {}
+}
+
+function renderVideos() {
+  const e = el('vList');
+  if (!(D.videos||[]).length) { e.innerHTML='<div class="empty"><div class="ei">🎬</div>Belum ada video.</div>'; return; }
+  e.innerHTML = D.videos.map(v => {
+    const info = (D.videoInfo||{})[v]||{};
+    let ttl = '';
+    if (info.paused) {
+      ttl = `<div class="vttl ttl-live">🔴 Live<br>pause</div>`;
+    } else if (info.remaining > 0) {
+      const m   = Math.floor(info.remaining/60000);
+      const s   = Math.floor((info.remaining%60000)/1000);
+      const cls = info.remaining < 600000 ? 'ttl-warn' : 'ttl-ok';
+      ttl = `<div class="vttl ${cls}" id="ttl_${v.replace(/[^a-z0-9]/gi,'_')}">⏱ ${m>0?m+'m ':''}${s}s</div>`;
+    } else {
+      ttl = `<div class="vttl ttl-ok">⏱ —</div>`;
+    }
+    return `<div class="vi"><span style="font-size:18px">🎞</span><div class="vn">${esc(v)}</div>${ttl}<button class="btn btn-red btn-xs" onclick="delVid('${esc(v)}')">🗑</button></div>`;
+  }).join('');
+
+  // Countdown
+  Object.values(TI).forEach(clearInterval); TI = {};
+  D.videos.forEach(v => {
+    const info = (D.videoInfo||{})[v]||{};
+    if (!info.paused && info.remaining > 0) {
+      let rem = info.remaining;
+      TI[v] = setInterval(() => {
+        rem -= 1000; if (rem <= 0) { clearInterval(TI[v]); return; }
+        const e = el(`ttl_${v.replace(/[^a-z0-9]/gi,'_')}`);
+        if (!e) return;
+        const m = Math.floor(rem/60000), s = Math.floor((rem%60000)/1000);
+        e.className = `vttl ${rem<600000?'ttl-warn':'ttl-ok'}`;
+        e.textContent = `⏱ ${m>0?m+'m ':''}${s}s`;
+      }, 1000);
+    }
+  });
+}
+
+function renderKeys() {
+  const e = el('kList');
+  // Hardcode label agar tidak bergantung D.platforms
+  const PINFO = {
+    youtube:   { emoji:'▶️',  label:'YouTube'   },
+    tiktok:    { emoji:'🎵',  label:'TikTok'    },
+    shopee:    { emoji:'🛒',  label:'Shopee'    },
+    facebook:  { emoji:'📘',  label:'Facebook'  },
+    instagram: { emoji:'📷',  label:'Instagram' },
+    twitch:    { emoji:'💜',  label:'Twitch'    },
+  };
+  const plats = Object.keys(PINFO);
+  if (!e) return;
+  e.innerHTML = plats.map(plat => {
+    const p = PINFO[plat];
+    const k = (D.keys||{})[plat];
+    const val = k ? (k.key||'').substring(0,12)+'...' : '—';
+    return `<div class="ki">
+      <div class="kdot ${k?'kset':'kunset'}"></div>
+      <div class="kplat">${p.emoji} ${p.label}</div>
+      <div class="kval">${val}</div>
+      <button class="btn btn-ghost btn-xs" onclick="openKey('${plat}')">✏️ Set</button>
+      ${k?`<button class="btn btn-red btn-xs" onclick="delKey('${plat}')">🗑</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+function fillVidSel() {
+  const s = el('sVid'); const cur = s.value;
+  s.innerHTML = '<option value="">— Pilih Video —</option>' +
+    (D.videos||[]).map(v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`).join('');
+}
+
+// ─── TABS ────────────────────────────────────────────────
+function swTab(name, btn) {
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  el('t'+name.charAt(0).toUpperCase()+name.slice(1)).classList.add('on');
+  btn.classList.add('on');
+}
+
+// ─── MODAL ────────────────────────────────────────────────
+function openMod(id)  { el(id).classList.add('on'); }
+function closeMod(id) { el(id).classList.remove('on'); }
+
+// ─── CREATE / EDIT STREAM ─────────────────────────────────
+function openNewStream() {
+  el('eSid').value = '';
+  el('mStreamTit').textContent = '➕ Buat Stream Baru';
+  el('sNm').value = ''; el('sCu').value = '';
+  el('cGrp').style.display = 'none'; el('kHW').style.display = 'none';
+  curP = null; curQ = '720p30';
+  document.querySelectorAll('.pb').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.qb').forEach(b=>b.classList.toggle('on',b.dataset.q==='720p30'));
+  fillVidSel();
+  openMod('mStream');
+  setTimeout(()=>el('sNm').focus(),100);
+}
+
+function editS(id) {
+  const s = D.streams[id]; if(!s) return;
+  el('eSid').value = id;
+  el('mStreamTit').textContent = '✏️ Edit Stream';
+  el('sNm').value = s.name;
+  curP = s.platform; curQ = s.quality||'720p30';
+  document.querySelectorAll('.pb').forEach(b=>b.classList.toggle('on',b.dataset.p===curP));
+  document.querySelectorAll('.qb').forEach(b=>b.classList.toggle('on',b.dataset.q===curQ));
+  el('cGrp').style.display = curP==='custom'?'block':'none';
+  if(curP==='custom'&&s.rtmpUrl) el('sCu').value=s.rtmpUrl;
+  showKH(curP);
+  fillVidSel(); el('sVid').value=s.file||'';
+  openMod('mStream');
+}
+
+function selP(btn) {
+  document.querySelectorAll('.pb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on'); curP = btn.dataset.p;
+  el('cGrp').style.display = curP==='custom'?'block':'none';
+  showKH(curP);
+}
+
+function showKH(plat) {
+  if(!plat||plat==='custom'){el('kHW').style.display='none';return;}
+  const p=(D.platforms||{})[plat]||{};
+  const k=(D.keys||{})[plat];
+  el('kH').innerHTML = k
+    ? `✅ Key <strong>${p.label||plat}</strong> sudah diset`
+    : `⚠️ Key <strong>${p.label||plat}</strong> belum diset! Set dulu di tab 🔑 Stream Keys`;
+  el('kHW').style.display='block';
+}
+
+function selQ(btn) {
+  document.querySelectorAll('.qb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on'); curQ=btn.dataset.q;
+}
+
+async function saveStream() {
+  const id   = el('eSid').value;
+  const name = el('sNm').value.trim();
+  const file = el('sVid').value;
+  const cUrl = el('sCu').value.trim();
+  if (!name)   return toast('Nama stream wajib diisi','err');
+  if (!curP)   return toast('Pilih platform dulu','err');
+  if (curP==='custom'&&!cUrl) return toast('Masukkan RTMP URL','err');
+
+  const body = { name, platform:curP, quality:curQ, file };
+  if (curP==='custom') body.rtmpUrl = cUrl;
+
+  let r;
+  if (id) {
+    r = await api('PUT', `/api/stream/${id}`, body);
+  } else {
+    const cr = await api('POST', '/api/stream', { name });
+    if (!cr||!cr.ok) return toast(cr?.msg||'Gagal buat stream','err');
+    r = await api('PUT', `/api/stream/${cr.id}`, body);
+  }
+  if (r&&r.ok) { toast(id?'Stream diupdate!':'Stream dibuat! 🔥'); closeMod('mStream'); await fetchAll(); }
+  else toast(r?.msg||'Gagal simpan stream','err');
+}
+
+// ─── STREAM ACTIONS ───────────────────────────────────────
+async function startS(id) {
+  const btn = event.target; btn.disabled=true; btn.textContent='⏳';
+  const r = await api('POST',`/api/stream/${id}/start`);
+  if(r&&r.ok){ toast('Stream dimulai! 🔴'); await fetchAll(); }
+  else { toast(r?.msg||'Gagal start','err'); btn.disabled=false; btn.textContent='▶ Start'; }
+}
+
+async function stopS(id) {
+  if(!confirm('Stop stream ini?')) return;
+  await api('POST',`/api/stream/${id}/stop`);
+  toast('Stream dihentikan.');
+  if(LI[id]){clearInterval(LI[id]);delete LI[id];}
+  await fetchAll();
+}
+
+async function delS(id) {
+  const s=D.streams[id]; if(!confirm(`Hapus stream "${s?.name}"?`)) return;
+  if(s?.status==='live') await api('POST',`/api/stream/${id}/stop`);
+  await api('DELETE',`/api/stream/${id}`);
+  toast('Stream dihapus.'); await fetchAll();
+}
+
+// ─── VIDEO ────────────────────────────────────────────────
+function dOv(e){e.preventDefault();el('upZ').classList.add('drag')}
+function dLv(){el('upZ').classList.remove('drag')}
+function dDr(e){e.preventDefault();dLv();if(e.dataTransfer.files[0])upVid(e.dataTransfer.files[0])}
+
+async function upVid(file) {
+  if(!file) return;
+  if(!/\.(mp4|mkv|avi|mov|flv|ts)$/i.test(file.name)) return toast('Format tidak didukung','err');
+  const pb=el('pBar'),pf=el('pFil'),st=el('upSt');
+  pb.style.display='block';pf.style.width='0%';
+  st.textContent=`⏳ Mengupload ${file.name}...`;
+  const fd=new FormData(); fd.append('video',file);
+  const xhr=new XMLHttpRequest(); xhr.open('POST','/api/upload');
+  xhr.setRequestHeader('x-auth-token',TOK);
+  xhr.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);pf.style.width=p+'%';st.textContent=`⏳ ${p}%...`;}};
+  xhr.onload=async()=>{
+    pb.style.display='none';
+    try{
+      const r=JSON.parse(xhr.responseText);
+      if(r.ok){toast(`✅ ${r.filename} berhasil!`);st.textContent=`✅ ${r.filename} — auto-hapus 1 jam`;el('fIn').value='';await fetchAll();}
+      else{toast(r.msg||'Gagal','err');st.textContent='❌ '+(r.msg||'Gagal');}
+    }catch{toast('Upload error','err');}
+  };
+  xhr.onerror=()=>{toast('Upload error','err');pb.style.display='none';};
+  xhr.send(fd);
+}
+
+async function delVid(fname) {
+  if(!confirm(`Hapus video "${fname}"?`)) return;
+  const r=await api('DELETE',`/api/video/${encodeURIComponent(fname)}`);
+  if(r&&r.ok){toast('Video dihapus.');await fetchAll();}
+  else toast(r?.msg||'Gagal','err');
+}
+
+// ─── KEYS ────────────────────────────────────────────────
+function openKey(plat) {
+  // Hardcode RTMP URLs agar tidak bergantung D.platforms
+  const PRTMP = {
+    youtube:   { label:'YouTube',   rtmp:'rtmp://a.rtmp.youtube.com/live2/' },
+    tiktok:    { label:'TikTok',    rtmp:'rtmp://push.tiktok.com/live/' },
+    shopee:    { label:'Shopee',    rtmp:'rtmp://rtmp-push.shopee.co.id/live/' },
+    facebook:  { label:'Facebook',  rtmp:'rtmps://live-api-s.facebook.com:443/rtmp/' },
+    instagram: { label:'Instagram', rtmp:'rtmps://edgetee-upload-sin1-1.xx.fbcdn.net:443/rtmp/' },
+    twitch:    { label:'Twitch',    rtmp:'rtmp://live.twitch.tv/app/' },
+    custom:    { label:'Custom',    rtmp:'' },
+  };
+  const p = PRTMP[plat] || { label: plat, rtmp: '' };
+  el('kPlat').value    = plat;
+  el('kPlatLbl').value = p.label;
+  el('kRtmp').value    = p.rtmp;
+  el('kVal').value     = ((D.keys||{})[plat]||{}).key||'';
+  el('kNote').textContent = PNOTES[plat]||'';
+  el('mKeyTit').textContent = `🔑 Set Key — ${p.label}`;
+  openMod('mKey');
+  setTimeout(()=>el('kVal').focus(),100);
+}
+
+async function submitKey() {
+  const platform=el('kPlat').value;
+  const key=el('kVal').value.trim();
+  if(!key) return toast('Masukkan stream key','err');
+  const r=await api('POST','/api/key',{platform,key});
+  if(r&&r.ok){toast(`Key ${platform} disimpan! ✅`);closeMod('mKey');await fetchAll();}
+  else toast(r?.msg||'Gagal','err');
+}
+
+async function delKey(plat) {
+  if(!confirm(`Hapus key ${plat}?`)) return;
+  const r=await api('DELETE',`/api/key/${plat}`);
+  if(r&&r.ok){toast('Key dihapus.');await fetchAll();}
+  else toast(r?.msg||'Gagal','err');
+}
+
+// ─── UTIL ─────────────────────────────────────────────────
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function togPw(id,btn){const e=el(id);const v=e.type==='password';e.type=v?'text':'password';btn.textContent=v?'🙈':'👁';}
+async function testConn() {
+  const d = el('dbg'); if(d){d.style.display='block';d.innerHTML='';}
+  dbg('Testing /ping ...');
+  try {
+    const r = await fetch('/ping');
+    const j = await r.json();
+    dbg('✅ Server OK: ' + JSON.stringify(j));
+    el('csWarn').style.display = 'none';
+  } catch(e) {
+    dbg('❌ Tidak bisa connect: ' + e.message);
+    el('csWarn').style.display = 'block';
+  }
+}
+function dbg(msg){
+  const d=el('dbg'); if(!d) return;
+  d.style.display='block';
+  d.innerHTML += msg + '<br>';
+  console.log('[SF]', msg);
+}
+function toast(msg,type='ok'){
+  const d=document.createElement('div');
+  d.className=`ti t${type}`;
+  d.innerHTML=`<span>${type==='ok'?'✅':type==='err'?'❌':'ℹ️'}</span> ${msg}`;
+  el('toast').appendChild(d);
+  setTimeout(()=>d.remove(),3200);
+}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on');}));
+</script>
+</body>
+</html>
